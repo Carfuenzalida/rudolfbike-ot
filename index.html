@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<title>Organizador OT Oxford · RudolfBike</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#EDF0F2;
+    --surface:#FFFFFF;
+    --ink:#14181C;
+    --ink-soft:#4D565D;
+    --line:#CBD2D6;
+    --accent:#FF7A1A;
+    --accent-ink:#5A2C00;
+    --steel:#2C6E8C;
+    --success:#2F9E58;
+    --success-bg:#E7F5EC;
+    --error:#D6403B;
+    --error-bg:#FCEAE9;
+    --radius:14px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      linear-gradient(var(--line) 1px, transparent 1px) 0 0/100% 28px,
+      var(--bg);
+    background-attachment:local;
+    color:var(--ink);
+    font-family:'Space Grotesk', system-ui, sans-serif;
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    padding:28px 16px 60px;
+  }
+  .app{width:100%; max-width:460px;}
+
+  header{margin-bottom:22px; display:flex; align-items:center; gap:14px;}
+  header .logo{width:60px; height:60px; flex:none; object-fit:contain;}
+  header .head-text{min-width:0;}
+  .eyebrow{
+    font-family:'JetBrains Mono', monospace;
+    font-size:12px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--steel);
+    font-weight:600;
+  }
+  h1{
+    font-size:26px;
+    line-height:1.15;
+    margin:4px 0 6px;
+    font-weight:700;
+    letter-spacing:-0.01em;
+  }
+  .sub{color:var(--ink-soft); font-size:14px; margin:0;}
+
+  .card{
+    background:var(--surface);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:18px;
+    margin-bottom:16px;
+    box-shadow:0 1px 2px rgba(20,24,28,.04);
+  }
+  .card h2{
+    font-size:13px;
+    text-transform:uppercase;
+    letter-spacing:.08em;
+    color:var(--ink-soft);
+    margin:0 0 12px;
+    font-weight:600;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    cursor:pointer;
+  }
+  .card h2 .chev{transition:transform .2s ease; font-size:11px;}
+  .card h2.collapsed .chev{transform:rotate(-90deg);}
+
+  .field{margin-bottom:14px;}
+  .field:last-child{margin-bottom:0;}
+  label{
+    display:block;
+    font-size:12.5px;
+    font-weight:600;
+    color:var(--ink-soft);
+    margin-bottom:6px;
+  }
+  input[type=text], input[type=password], input[type=date]{
+    width:100%;
+    padding:11px 12px;
+    border:1px solid var(--line);
+    border-radius:10px;
+    font-family:'JetBrains Mono', monospace;
+    font-size:14px;
+    background:#FBFCFC;
+    color:var(--ink);
+  }
+  input[type=text]:focus, input[type=password]:focus, input[type=date]:focus{
+    outline:2px solid var(--accent);
+    outline-offset:1px;
+  }
+  .help{font-size:12px; color:var(--ink-soft); margin-top:6px; line-height:1.5;}
+  .help a{color:var(--steel);}
+  .help ol{margin:6px 0 0; padding-left:18px;}
+  .help li{margin-bottom:3px;}
+  .checkline{display:flex; align-items:center; gap:8px; margin-top:10px; font-size:13px; color:var(--ink-soft);}
+  .checkline input{width:16px; height:16px;}
+
+  .forget{
+    background:none; border:none; color:var(--error); font-size:12px;
+    font-family:'Space Grotesk',sans-serif; cursor:pointer; padding:0; margin-top:8px;
+    text-decoration:underline;
+  }
+
+  .drop{
+    border:1.5px dashed var(--line);
+    border-radius:12px;
+    padding:20px;
+    text-align:center;
+    cursor:pointer;
+    background:#FBFCFC;
+    position:relative;
+    overflow:hidden;
+  }
+  .drop.has-file{padding:0; border-style:solid;}
+  .drop input[type=file]{
+    position:absolute; inset:0; opacity:0; cursor:pointer; width:100%; height:100%;
+  }
+  .drop-empty .icon{font-size:26px; margin-bottom:6px;}
+  .drop-empty p{margin:0; font-size:13.5px; color:var(--ink-soft);}
+  .drop-empty p b{color:var(--ink);}
+  .preview-wrap{display:flex; align-items:center; gap:12px; padding:10px;}
+  .preview-wrap img{width:64px; height:64px; object-fit:cover; border-radius:8px; border:1px solid var(--line);}
+  .preview-name{font-family:'JetBrains Mono',monospace; font-size:12px; color:var(--ink-soft); word-break:break-all;}
+
+  .toggle-group{display:flex; gap:8px;}
+  .toggle-btn{
+    flex:1;
+    padding:12px 8px;
+    border-radius:10px;
+    border:1.5px solid var(--line);
+    background:#FBFCFC;
+    font-family:'Space Grotesk',sans-serif;
+    font-size:13px;
+    font-weight:600;
+    color:var(--ink-soft);
+    cursor:pointer;
+    text-align:center;
+    transition:all .15s ease;
+  }
+  .toggle-btn.active{
+    border-color:var(--accent);
+    background:#FFF3E8;
+    color:var(--accent-ink);
+  }
+
+  /* the printed tag */
+  .tag-wrap{display:flex; justify-content:center; margin:18px 0 6px;}
+  .tag{
+    position:relative;
+    background:#FFFDF8;
+    border:1.5px dashed #D8B48A;
+    border-radius:10px;
+    padding:14px 18px 14px 26px;
+    min-width:230px;
+    transform:rotate(-1.2deg);
+    box-shadow:0 6px 14px rgba(20,24,28,.08);
+    transition:transform .18s ease;
+  }
+  .tag::before{
+    content:"";
+    position:absolute;
+    left:10px; top:50%;
+    width:9px; height:9px;
+    margin-top:-4.5px;
+    border-radius:50%;
+    background:var(--bg);
+    border:1.5px solid #D8B48A;
+  }
+  .tag .t-eyebrow{
+    font-family:'JetBrains Mono',monospace;
+    font-size:10px; letter-spacing:.14em; color:var(--steel); font-weight:600;
+  }
+  .tag .t-folio{
+    font-family:'JetBrains Mono',monospace;
+    font-size:22px; font-weight:700; color:var(--ink); line-height:1.3;
+  }
+  .tag .t-tipo{
+    display:inline-block; margin-top:2px;
+    font-size:11px; font-weight:600; color:var(--accent-ink);
+    background:#FFE7CE; padding:2px 8px; border-radius:20px;
+  }
+  .tag .t-file{
+    margin-top:8px; font-family:'JetBrains Mono',monospace; font-size:11px;
+    color:var(--ink-soft); word-break:break-all;
+  }
+  .tag.pop{animation:pop .28s ease;}
+  @keyframes pop{0%{transform:rotate(-1.2deg) scale(.96);}60%{transform:rotate(-1.2deg) scale(1.02);}100%{transform:rotate(-1.2deg) scale(1);}}
+
+  button.primary{
+    width:100%;
+    padding:14px;
+    border:none;
+    border-radius:12px;
+    background:var(--accent);
+    color:#fff;
+    font-family:'Space Grotesk',sans-serif;
+    font-weight:700;
+    font-size:15px;
+    cursor:pointer;
+    margin-top:16px;
+    transition:transform .12s ease, opacity .12s ease;
+  }
+  button.primary:disabled{opacity:.45; cursor:not-allowed;}
+  button.primary:not(:disabled):active{transform:scale(.98);}
+
+  .status{
+    margin-top:12px;
+    font-size:13px;
+    padding:10px 12px;
+    border-radius:10px;
+    display:none;
+    line-height:1.45;
+  }
+  .status.show{display:block;}
+  .status.ok{background:var(--success-bg); color:#1E6B3B;}
+  .status.err{background:var(--error-bg); color:#9E2D28;}
+  .status.busy{background:#EEF2F4; color:var(--ink-soft);}
+
+  .log{list-style:none; margin:0; padding:0;}
+  .log li{
+    display:flex; align-items:flex-start; gap:10px;
+    padding:10px 0;
+    border-bottom:1px solid var(--line);
+    font-size:13px;
+  }
+  .log li:last-child{border-bottom:none;}
+  .log .dot{
+    flex:none; width:20px; height:20px; border-radius:50%;
+    display:flex; align-items:center; justify-content:center;
+    font-size:11px; font-weight:700; margin-top:1px;
+    color:#fff;
+  }
+  .log .dot.ok{background:var(--success);}
+  .log .dot.err{background:var(--error);}
+  .log .meta{flex:1; min-width:0;}
+  .log .fname{font-family:'JetBrains Mono',monospace; font-weight:600; word-break:break-all;}
+  .log .time{color:var(--ink-soft); font-size:11.5px; margin-top:2px;}
+  .log .errmsg{color:var(--error); font-size:11.5px; margin-top:2px;}
+  .empty-log{color:var(--ink-soft); font-size:13px; padding:6px 0;}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="logo" style="display:flex;align-items:center;justify-content:center;font-size:32px;">🚲</div>
+    <div class="head-text">
+      <div class="eyebrow">RudolfBike · Taller · Servicio técnico Oxford</div>
+      <h1>Organizador de OT</h1>
+      <p class="sub">Sube la foto de la ficha + boleta y queda directo en Dropbox, con el nombre correcto.</p>
+    </div>
+  </header>
+
+  <div class="card" id="tokenCard">
+    <h2 id="tokenHeader"><span>Conexión con Dropbox</span><span class="chev">▾</span></h2>
+    <div id="tokenBody">
+      <div id="disconnectedView">
+        <p class="help" style="margin-top:0;">Conecta tu cuenta <b>una sola vez</b>. Después la app renueva el acceso sola — no vuelves a pegar ningún código ni token.</p>
+        <button class="primary" id="connectBtn" type="button" style="margin-top:0;">Conectar con Dropbox</button>
+        <div id="codeStep" style="display:none; margin-top:14px;">
+          <div class="field">
+            <label for="codeInput">Código que te mostró Dropbox</label>
+            <input type="text" id="codeInput" placeholder="Pega el código aquí" autocomplete="off">
+          </div>
+          <button class="primary" id="confirmCodeBtn" type="button" style="margin-top:0;">Confirmar conexión</button>
+          <div class="help">Se abrió una pestaña de Dropbox — aprueba el acceso, copia el código que te muestra y pégalo arriba.</div>
+        </div>
+        <div class="status" id="connectStatus"></div>
+      </div>
+      <div id="connectedView" style="display:none;">
+        <div class="help" style="margin-top:0;"><span style="color:var(--success); font-weight:700;">✓ Conectado a Dropbox</span> — la conexión se renueva sola.</div>
+        <button class="forget" id="disconnectBtn" type="button">Desconectar esta cuenta</button>
+      </div>
+      <div class="field" style="margin-top:16px;">
+        <label for="pathInput">Carpeta de destino en Dropbox</label>
+        <input type="text" id="pathInput" value="/Administracion Tienda RudolfBike/Taller Rudolfbike/Trabajos Oxford">
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span>Foto de la OT</span></h2>
+    <div class="drop drop-empty" id="dropZone">
+      <input type="file" id="fileInput" accept="image/*">
+      <div id="dropInner">
+        <div class="icon">📷</div>
+        <p><b>Toca para elegir o tomar una foto</b><br>Ficha Oxford + boleta en una sola imagen</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2><span>Datos de la OT</span></h2>
+    <div class="field">
+      <label for="folioInput">N° de folio (impreso arriba de la ficha)</label>
+      <input type="text" id="folioInput" inputmode="numeric" placeholder="220769">
+    </div>
+    <div class="field">
+      <label for="fechaInput">Fecha de la ficha</label>
+      <input type="date" id="fechaInput">
+    </div>
+    <div class="field">
+      <label>Tipo de servicio</label>
+      <div class="toggle-group">
+        <button type="button" class="toggle-btn active" data-tipo="AJUSTE30DIAS">Ajuste 30 días</button>
+        <button type="button" class="toggle-btn" data-tipo="EVALGARANTIA">Evaluación de garantía</button>
+      </div>
+    </div>
+
+    <div class="tag-wrap">
+      <div class="tag" id="tag">
+        <div class="t-eyebrow">ARCHIVO</div>
+        <div class="t-folio" id="tagFolio">OT_&mdash;</div>
+        <div class="t-tipo" id="tagTipo">Ajuste 30 días</div>
+        <div class="t-file" id="tagFile">esperando folio…</div>
+      </div>
+    </div>
+
+    <button class="primary" id="uploadBtn" disabled>Subir a Dropbox</button>
+    <div class="status" id="statusBox"></div>
+  </div>
+
+  <div class="card">
+    <h2><span>Subidas recientes</span></h2>
+    <ul class="log" id="logList"></ul>
+  </div>
+</div>
+
+<script>
+(function(){
+  const APP_KEY = 'ketufki36c5d0ko'; // App key de RudolfBike-OT en Dropbox (no es secreta)
+  const disconnectedView = document.getElementById('disconnectedView');
+  const connectedView = document.getElementById('connectedView');
+  const connectBtn = document.getElementById('connectBtn');
+  const codeStep = document.getElementById('codeStep');
+  const codeInput = document.getElementById('codeInput');
+  const confirmCodeBtn = document.getElementById('confirmCodeBtn');
+  const disconnectBtn = document.getElementById('disconnectBtn');
+  const connectStatus = document.getElementById('connectStatus');
+  const pathInput = document.getElementById('pathInput');
+  const tokenHeader = document.getElementById('tokenHeader');
+  const tokenBody = document.getElementById('tokenBody');
+
+  let pkceVerifier = null;
+  let dbx = { refreshToken: null, accessToken: null, expiresAt: 0 };
+
+  function b64url(bytes){
+    let str = btoa(String.fromCharCode(...bytes));
+    return str.replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+  }
+  function randomVerifier(){
+    const arr = new Uint8Array(64);
+    crypto.getRandomValues(arr);
+    return b64url(arr);
+  }
+  async function challengeFromVerifier(verifier){
+    const enc = new TextEncoder().encode(verifier);
+    const digest = await crypto.subtle.digest('SHA-256', enc);
+    return b64url(new Uint8Array(digest));
+  }
+  function isConnected(){
+    return !!dbx.refreshToken;
+  }
+  function setConnStatus(kind, msg){
+    connectStatus.className = 'status show ' + kind;
+    connectStatus.textContent = msg;
+  }
+  function renderConnState(){
+    disconnectedView.style.display = isConnected() ? 'none' : 'block';
+    connectedView.style.display = isConnected() ? 'block' : 'none';
+    refreshButton();
+  }
+
+  connectBtn.addEventListener('click', async ()=>{
+    pkceVerifier = randomVerifier();
+    try{ await window.storage.set('dropbox-pkce-verifier', pkceVerifier, false); }catch(e){}
+    const challenge = await challengeFromVerifier(pkceVerifier);
+    const url = 'https://www.dropbox.com/oauth2/authorize'
+      + '?client_id=' + encodeURIComponent(APP_KEY)
+      + '&response_type=code'
+      + '&token_access_type=offline'
+      + '&code_challenge=' + encodeURIComponent(challenge)
+      + '&code_challenge_method=S256';
+    window.open(url, '_blank');
+    codeStep.style.display = 'block';
+  });
+
+  confirmCodeBtn.addEventListener('click', async ()=>{
+    const code = codeInput.value.trim();
+    if(!code){ setConnStatus('err', 'Pega primero el código que te mostró Dropbox.'); return; }
+    let verifier = pkceVerifier;
+    if(!verifier){
+      try{ const v = await window.storage.get('dropbox-pkce-verifier', false); verifier = v && v.value; }catch(e){}
+    }
+    if(!verifier){ setConnStatus('err', 'Se perdió la conexión en curso, toca "Conectar con Dropbox" de nuevo.'); return; }
+    setConnStatus('busy', 'Conectando…');
+    try{
+      const body = new URLSearchParams({
+        code, grant_type:'authorization_code', client_id:APP_KEY, code_verifier:verifier
+      });
+      const resp = await fetch('https://api.dropboxapi.com/oauth2/token', {
+        method:'POST',
+        headers:{'Content-Type':'application/x-www-form-urlencoded'},
+        body
+      });
+      const data = await resp.json();
+      if(!resp.ok) throw new Error(data.error_description || data.error || ('HTTP ' + resp.status));
+      dbx.refreshToken = data.refresh_token;
+      dbx.accessToken = data.access_token;
+      dbx.expiresAt = Date.now() + (data.expires_in*1000) - 60000;
+      try{ await window.storage.set('dropbox-refresh-token', dbx.refreshToken, false); }catch(e){}
+      try{ await window.storage.delete('dropbox-pkce-verifier', false); }catch(e){}
+      codeInput.value = '';
+      codeStep.style.display = 'none';
+      setConnStatus('ok', '');
+      connectStatus.className = 'status';
+      renderConnState();
+    }catch(err){
+      setConnStatus('err', 'No se pudo conectar: ' + err.message);
+    }
+  });
+
+  disconnectBtn.addEventListener('click', async ()=>{
+    dbx = { refreshToken:null, accessToken:null, expiresAt:0 };
+    try{ await window.storage.delete('dropbox-refresh-token', false); }catch(e){}
+    renderConnState();
+  });
+
+  async function getValidAccessToken(){
+    if(dbx.accessToken && Date.now() < dbx.expiresAt) return dbx.accessToken;
+    if(!dbx.refreshToken) throw new Error('No hay una cuenta de Dropbox conectada.');
+    const body = new URLSearchParams({
+      grant_type:'refresh_token', refresh_token:dbx.refreshToken, client_id:APP_KEY
+    });
+    const resp = await fetch('https://api.dropboxapi.com/oauth2/token', {
+      method:'POST',
+      headers:{'Content-Type':'application/x-www-form-urlencoded'},
+      body
+    });
+    const data = await resp.json();
+    if(!resp.ok) throw new Error(data.error_description || data.error || ('HTTP ' + resp.status));
+    dbx.accessToken = data.access_token;
+    dbx.expiresAt = Date.now() + (data.expires_in*1000) - 60000;
+    return dbx.accessToken;
+  }
+
+  const fileInput = document.getElementById('fileInput');
+  const dropZone = document.getElementById('dropZone');
+  const dropInner = document.getElementById('dropInner');
+  const folioInput = document.getElementById('folioInput');
+  const fechaInput = document.getElementById('fechaInput');
+  const toggleBtns = Array.from(document.querySelectorAll('.toggle-btn'));
+  const uploadBtn = document.getElementById('uploadBtn');
+  const statusBox = document.getElementById('statusBox');
+  const tag = document.getElementById('tag');
+  const tagFolio = document.getElementById('tagFolio');
+  const tagTipo = document.getElementById('tagTipo');
+  const tagFile = document.getElementById('tagFile');
+  const logList = document.getElementById('logList');
+
+  let selectedFile = null;
+  let tipo = 'AJUSTE30DIAS';
+  const tipoLabel = {AJUSTE30DIAS:'Ajuste 30 días', EVALGARANTIA:'Evaluación de garantía'};
+
+  function getExt(name){
+    const m = /\.([a-zA-Z0-9]+)$/.exec(name || '');
+    return m ? m[1].toLowerCase() : 'jpg';
+  }
+  function fechaCompacta(){
+    // fechaInput.value viene como YYYY-MM-DD -> lo pasamos a DDMMAA
+    const v = fechaInput.value;
+    if(!v) return null;
+    const [y,m,d] = v.split('-');
+    return `${d}${m}${y.slice(2)}`;
+  }
+  function currentFileName(){
+    const folio = folioInput.value.trim().replace(/[^a-zA-Z0-9]/g,'');
+    const fecha = fechaCompacta();
+    if(!folio || !fecha) return null;
+    const ext = selectedFile ? getExt(selectedFile.name) : 'jpg';
+    return `OT_${folio}_${fecha}_${tipo}.${ext}`;
+  }
+  function refreshTag(){
+    const folio = folioInput.value.trim().replace(/[^a-zA-Z0-9]/g,'');
+    tagFolio.textContent = folio ? `OT_${folio}` : 'OT_—';
+    tagTipo.textContent = tipoLabel[tipo];
+    const fname = currentFileName();
+    tagFile.textContent = fname || (folio ? 'esperando fecha…' : 'esperando folio…');
+    tag.classList.remove('pop'); void tag.offsetWidth; tag.classList.add('pop');
+    refreshButton();
+  }
+  function refreshButton(){
+    const ready = selectedFile && folioInput.value.trim() && fechaInput.value && isConnected();
+    uploadBtn.disabled = !ready;
+  }
+
+  toggleBtns.forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      toggleBtns.forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      tipo = btn.dataset.tipo;
+      refreshTag();
+    });
+  });
+  folioInput.addEventListener('input', refreshTag);
+  fechaInput.addEventListener('input', refreshTag);
+
+  fileInput.addEventListener('change', ()=>{
+    if(!fileInput.files || !fileInput.files[0]) return;
+    selectedFile = fileInput.files[0];
+    const reader = new FileReader();
+    reader.onload = e=>{
+      dropZone.classList.add('has-file');
+      dropInner.innerHTML = `
+        <div class="preview-wrap">
+          <img src="${e.target.result}" alt="preview">
+          <div class="preview-name">${selectedFile.name}<br>${(selectedFile.size/1024).toFixed(0)} KB</div>
+        </div>`;
+    };
+    reader.readAsDataURL(selectedFile);
+    refreshTag();
+  });
+
+  tokenHeader.addEventListener('click', ()=>{
+    const collapsed = tokenBody.style.display === 'none';
+    tokenBody.style.display = collapsed ? 'block' : 'none';
+    tokenHeader.classList.toggle('collapsed', !collapsed);
+  });
+
+  async function loadStored(){
+    try{
+      const t = await window.storage.get('dropbox-refresh-token', false);
+      if(t && t.value){
+        dbx.refreshToken = t.value;
+        tokenBody.style.display = 'none';
+        tokenHeader.classList.add('collapsed');
+      }
+    }catch(e){ /* no hay conexión guardada aún */ }
+    try{
+      const p = await window.storage.get('dropbox-target-path', false);
+      if(p && p.value) pathInput.value = p.value;
+    }catch(e){}
+    try{
+      const l = await window.storage.get('upload-log', false);
+      if(l && l.value){
+        const arr = JSON.parse(l.value);
+        arr.forEach(item=>renderLogItem(item, false));
+        if(arr.length===0) showEmptyLog();
+      } else showEmptyLog();
+    }catch(e){ showEmptyLog(); }
+    renderConnState();
+    refreshTag();
+  }
+  function showEmptyLog(){
+    logList.innerHTML = '<div class="empty-log">Todavía no has subido nada en este dispositivo.</div>';
+  }
+
+  pathInput.addEventListener('change', async ()=>{
+    try{ await window.storage.set('dropbox-target-path', pathInput.value.trim(), false); }catch(e){}
+  });
+
+  function setStatus(kind, msg){
+    statusBox.className = 'status show ' + kind;
+    statusBox.textContent = msg;
+  }
+  function clearStatus(){
+    statusBox.className = 'status';
+    statusBox.textContent = '';
+  }
+
+  async function appendLog(item){
+    let arr = [];
+    try{
+      const l = await window.storage.get('upload-log', false);
+      if(l && l.value) arr = JSON.parse(l.value);
+    }catch(e){}
+    arr.unshift(item);
+    arr = arr.slice(0, 25);
+    try{ await window.storage.set('upload-log', JSON.stringify(arr), false); }catch(e){}
+    if(logList.querySelector('.empty-log')) logList.innerHTML = '';
+    renderLogItem(item, true);
+  }
+  function renderLogItem(item, prepend){
+    const li = document.createElement('li');
+    li.innerHTML = `
+      <div class="dot ${item.ok?'ok':'err'}">${item.ok?'✓':'✕'}</div>
+      <div class="meta">
+        <div class="fname">${item.filename}</div>
+        <div class="time">${item.time}</div>
+        ${item.ok ? '' : `<div class="errmsg">${item.error || 'Error al subir'}</div>`}
+      </div>`;
+    if(prepend) logList.prepend(li); else logList.appendChild(li);
+  }
+
+  uploadBtn.addEventListener('click', async ()=>{
+    const folio = folioInput.value.trim().replace(/[^a-zA-Z0-9]/g,'');
+    const basePath = pathInput.value.trim().replace(/\/+$/,'');
+    const filename = currentFileName();
+    if(!isConnected() || !selectedFile || !folio || !fechaInput.value) return;
+
+    uploadBtn.disabled = true;
+    setStatus('busy', 'Subiendo ' + filename + ' a Dropbox…');
+
+    try{
+      const token = await getValidAccessToken();
+      const fullPath = basePath + '/' + filename;
+      const argObj = { path: fullPath, mode: 'add', autorename: true, mute: false };
+      const resp = await fetch('https://content.dropboxapi.com/2/files/upload', {
+        method:'POST',
+        headers:{
+          'Authorization':'Bearer ' + token,
+          'Dropbox-API-Arg': JSON.stringify(argObj),
+          'Content-Type':'application/octet-stream'
+        },
+        body: selectedFile
+      });
+      const text = await resp.text();
+      let data; try{ data = JSON.parse(text); }catch(e){ data = {raw:text}; }
+      if(!resp.ok){
+        throw new Error(data.error_summary || data.raw || ('HTTP ' + resp.status));
+      }
+      setStatus('ok', '✓ Subido como ' + (data.name || filename));
+      await appendLog({ok:true, filename: data.name || filename, time: new Date().toLocaleString('es-CL')});
+      // reset for next photo, keep token
+      selectedFile = null;
+      fileInput.value = '';
+      dropZone.classList.remove('has-file');
+      dropInner.innerHTML = `<div class="icon">📷</div><p><b>Toca para elegir o tomar una foto</b><br>Ficha Oxford + boleta en una sola imagen</p>`;
+      folioInput.value = '';
+      fechaInput.value = '';
+      refreshTag();
+    }catch(err){
+      setStatus('err', 'No se pudo subir: ' + err.message);
+      await appendLog({ok:false, filename, time:new Date().toLocaleString('es-CL'), error: err.message});
+    }finally{
+      refreshButton();
+    }
+  });
+
+  loadStored();
+})();
+</script>
+</body>
+</html>
