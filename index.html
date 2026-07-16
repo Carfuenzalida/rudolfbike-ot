@@ -1,0 +1,1126 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <meta name="theme-color" content="#FF7A1A">
+  <meta name="description" content="Organizador de órdenes de trabajo Oxford de RudolfBike">
+  <title>Organizador OT Oxford · RudolfBike</title>
+
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon-512.png">
+  <link rel="apple-touch-icon" href="icon-512.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #edf0f2;
+      --surface: #ffffff;
+      --ink: #14181c;
+      --ink-soft: #4d565d;
+      --line: #cbd2d6;
+      --accent: #ff7a1a;
+      --accent-dark: #d85b00;
+      --accent-ink: #5a2c00;
+      --steel: #2c6e8c;
+      --success: #2f9e58;
+      --success-bg: #e7f5ec;
+      --error: #d6403b;
+      --error-bg: #fceae9;
+      --radius: 14px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      padding: 28px 16px 60px;
+      display: flex;
+      justify-content: center;
+      color: var(--ink);
+      font-family: "Space Grotesk", system-ui, sans-serif;
+      background:
+        linear-gradient(var(--line) 1px, transparent 1px) 0 0 / 100% 28px,
+        var(--bg);
+    }
+
+    button, input {
+      font: inherit;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 480px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 22px;
+    }
+
+    .logo {
+      width: 62px;
+      height: 62px;
+      flex: none;
+      object-fit: contain;
+      border-radius: 14px;
+    }
+
+    .head-text {
+      min-width: 0;
+    }
+
+    .eyebrow {
+      color: var(--steel);
+      font: 600 11px/1.3 "JetBrains Mono", monospace;
+      letter-spacing: .11em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 4px 0 6px;
+      font-size: 26px;
+      line-height: 1.15;
+      letter-spacing: -.01em;
+    }
+
+    .sub {
+      margin: 0;
+      color: var(--ink-soft);
+      font-size: 14px;
+      line-height: 1.45;
+    }
+
+    .card {
+      margin-bottom: 16px;
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface);
+      box-shadow: 0 1px 2px rgba(20, 24, 28, .04);
+    }
+
+    .card h2 {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 0 0 12px;
+      color: var(--ink-soft);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    .collapsible {
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .chev {
+      font-size: 11px;
+      transition: transform .2s ease;
+    }
+
+    .collapsed .chev {
+      transform: rotate(-90deg);
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    .field:last-child {
+      margin-bottom: 0;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 6px;
+      color: var(--ink-soft);
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    input[type="text"],
+    input[type="date"] {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      outline: none;
+      background: #fbfcfc;
+      color: var(--ink);
+      font: 14px "JetBrains Mono", monospace;
+    }
+
+    input[type="text"]:focus,
+    input[type="date"]:focus {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+    }
+
+    .help {
+      margin-top: 6px;
+      color: var(--ink-soft);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .drop {
+      position: relative;
+      overflow: hidden;
+      padding: 20px;
+      border: 1.5px dashed var(--line);
+      border-radius: 12px;
+      background: #fbfcfc;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .drop.has-file {
+      padding: 0;
+      border-style: solid;
+    }
+
+    .drop input[type="file"] {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      cursor: pointer;
+    }
+
+    .drop-icon {
+      margin-bottom: 6px;
+      font-size: 29px;
+    }
+
+    .drop p {
+      margin: 0;
+      color: var(--ink-soft);
+      font-size: 13.5px;
+      line-height: 1.45;
+    }
+
+    .drop p b {
+      color: var(--ink);
+    }
+
+    .preview-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px;
+      text-align: left;
+    }
+
+    .preview-wrap img {
+      width: 72px;
+      height: 72px;
+      flex: none;
+      object-fit: cover;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+    }
+
+    .preview-name {
+      min-width: 0;
+      color: var(--ink-soft);
+      font: 12px/1.5 "JetBrains Mono", monospace;
+      word-break: break-all;
+    }
+
+    .toggle-group {
+      display: flex;
+      gap: 8px;
+    }
+
+    .toggle-btn {
+      flex: 1;
+      padding: 12px 8px;
+      border: 1.5px solid var(--line);
+      border-radius: 10px;
+      background: #fbfcfc;
+      color: var(--ink-soft);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: .15s ease;
+    }
+
+    .toggle-btn.active {
+      border-color: var(--accent);
+      background: #fff3e8;
+      color: var(--accent-ink);
+    }
+
+    .tag-wrap {
+      display: flex;
+      justify-content: center;
+      margin: 18px 0 6px;
+    }
+
+    .tag {
+      position: relative;
+      min-width: 240px;
+      padding: 14px 18px 14px 28px;
+      transform: rotate(-1.2deg);
+      border: 1.5px dashed #d8b48a;
+      border-radius: 10px;
+      background: #fffdf8;
+      box-shadow: 0 6px 14px rgba(20, 24, 28, .08);
+    }
+
+    .tag::before {
+      content: "";
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      width: 9px;
+      height: 9px;
+      margin-top: -4.5px;
+      border: 1.5px solid #d8b48a;
+      border-radius: 50%;
+      background: var(--bg);
+    }
+
+    .t-eyebrow {
+      color: var(--steel);
+      font: 600 10px "JetBrains Mono", monospace;
+      letter-spacing: .14em;
+    }
+
+    .t-folio {
+      color: var(--ink);
+      font: 700 22px/1.3 "JetBrains Mono", monospace;
+    }
+
+    .t-tipo {
+      display: inline-block;
+      margin-top: 2px;
+      padding: 2px 8px;
+      border-radius: 20px;
+      background: #ffe7ce;
+      color: var(--accent-ink);
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .t-file {
+      margin-top: 8px;
+      color: var(--ink-soft);
+      font: 11px "JetBrains Mono", monospace;
+      word-break: break-all;
+    }
+
+    .tag.pop {
+      animation: pop .28s ease;
+    }
+
+    @keyframes pop {
+      0% { transform: rotate(-1.2deg) scale(.96); }
+      60% { transform: rotate(-1.2deg) scale(1.02); }
+      100% { transform: rotate(-1.2deg) scale(1); }
+    }
+
+    .primary {
+      width: 100%;
+      margin-top: 16px;
+      padding: 14px;
+      border: 0;
+      border-radius: 12px;
+      background: var(--accent);
+      color: white;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform .12s ease, opacity .12s ease, background .12s ease;
+    }
+
+    .primary:hover:not(:disabled) {
+      background: var(--accent-dark);
+    }
+
+    .primary:active:not(:disabled) {
+      transform: scale(.98);
+    }
+
+    .primary:disabled {
+      opacity: .45;
+      cursor: not-allowed;
+    }
+
+    .secondary-danger {
+      margin-top: 8px;
+      padding: 0;
+      border: 0;
+      background: none;
+      color: var(--error);
+      font-size: 12px;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+
+    .status {
+      display: none;
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      line-height: 1.45;
+      white-space: pre-wrap;
+    }
+
+    .status.show { display: block; }
+    .status.ok { background: var(--success-bg); color: #1e6b3b; }
+    .status.err { background: var(--error-bg); color: #9e2d28; }
+    .status.busy { background: #eef2f4; color: var(--ink-soft); }
+
+    .log {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .log li {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--line);
+      font-size: 13px;
+    }
+
+    .log li:last-child {
+      border-bottom: 0;
+    }
+
+    .dot {
+      width: 20px;
+      height: 20px;
+      flex: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 1px;
+      border-radius: 50%;
+      color: white;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .dot.ok { background: var(--success); }
+    .dot.err { background: var(--error); }
+
+    .meta {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .fname {
+      font: 600 12px "JetBrains Mono", monospace;
+      word-break: break-all;
+    }
+
+    .time,
+    .errmsg {
+      margin-top: 2px;
+      font-size: 11.5px;
+    }
+
+    .time { color: var(--ink-soft); }
+    .errmsg { color: var(--error); }
+
+    .empty-log {
+      padding: 6px 0;
+      color: var(--ink-soft);
+      font-size: 13px;
+    }
+
+    .connected {
+      color: var(--success);
+      font-weight: 700;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 380px) {
+      body { padding-inline: 10px; }
+      .card { padding: 15px; }
+      .toggle-group { flex-direction: column; }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="app">
+    <header>
+      <img class="logo" src="icon-512.png" alt="RudolfBike">
+      <div class="head-text">
+        <div class="eyebrow">RudolfBike · Taller · Servicio técnico Oxford</div>
+        <h1>Organizador de OT</h1>
+        <p class="sub">Sube la foto de la ficha y la boleta directamente a Dropbox con el nombre correcto.</p>
+      </div>
+    </header>
+
+    <section class="card">
+      <h2 id="tokenHeader" class="collapsible">
+        <span>Conexión con Dropbox</span>
+        <span class="chev">▾</span>
+      </h2>
+
+      <div id="tokenBody">
+        <div id="disconnectedView">
+          <p class="help" style="margin-top:0">
+            Conecta la cuenta una sola vez. La aplicación guardará la conexión únicamente en este dispositivo.
+          </p>
+
+          <button class="primary" id="connectBtn" type="button" style="margin-top:0">
+            Conectar con Dropbox
+          </button>
+
+          <div id="codeStep" class="hidden" style="margin-top:14px">
+            <div class="field">
+              <label for="codeInput">Código mostrado por Dropbox</label>
+              <input id="codeInput" type="text" autocomplete="off" placeholder="Pega el código aquí">
+            </div>
+
+            <button class="primary" id="confirmCodeBtn" type="button" style="margin-top:0">
+              Confirmar conexión
+            </button>
+
+            <div class="help">
+              Autoriza el acceso en la pestaña de Dropbox, copia el código y pégalo aquí.
+            </div>
+          </div>
+
+          <div class="status" id="connectStatus" role="status" aria-live="polite"></div>
+        </div>
+
+        <div id="connectedView" class="hidden">
+          <div class="help" style="margin-top:0">
+            <span class="connected">✓ Conectado a Dropbox</span> — la aplicación renovará el acceso cuando sea necesario.
+          </div>
+          <button class="secondary-danger" id="disconnectBtn" type="button">
+            Desconectar esta cuenta
+          </button>
+        </div>
+
+        <div class="field" style="margin-top:16px">
+          <label for="pathInput">Carpeta de destino en Dropbox</label>
+          <input
+            id="pathInput"
+            type="text"
+            value="/Administracion Tienda RudolfBike/Taller Rudolfbike/Trabajos Oxford"
+          >
+          <div class="help">La carpeta debe comenzar con una barra “/”.</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2><span>Foto de la OT</span></h2>
+
+      <div class="drop" id="dropZone">
+        <input id="fileInput" type="file" accept="image/*" capture="environment">
+        <div id="dropInner">
+          <div class="drop-icon">📷</div>
+          <p><b>Toca para elegir o tomar una foto</b><br>Ficha Oxford + boleta en una sola imagen</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2><span>Datos de la OT</span></h2>
+
+      <div class="field">
+        <label for="folioInput">N.º de folio impreso en la ficha</label>
+        <input id="folioInput" type="text" inputmode="numeric" autocomplete="off" placeholder="220769">
+      </div>
+
+      <div class="field">
+        <label for="fechaInput">Fecha de la ficha</label>
+        <input id="fechaInput" type="date">
+      </div>
+
+      <div class="field">
+        <label>Tipo de servicio</label>
+        <div class="toggle-group">
+          <button class="toggle-btn active" type="button" data-tipo="AJUSTE30DIAS">
+            Ajuste 30 días
+          </button>
+          <button class="toggle-btn" type="button" data-tipo="EVALGARANTIA">
+            Evaluación de garantía
+          </button>
+        </div>
+      </div>
+
+      <div class="tag-wrap">
+        <div class="tag" id="tag">
+          <div class="t-eyebrow">ARCHIVO</div>
+          <div class="t-folio" id="tagFolio">OT_—</div>
+          <div class="t-tipo" id="tagTipo">Ajuste 30 días</div>
+          <div class="t-file" id="tagFile">esperando folio…</div>
+        </div>
+      </div>
+
+      <button class="primary" id="uploadBtn" type="button" disabled>
+        Subir a Dropbox
+      </button>
+
+      <div class="status" id="statusBox" role="status" aria-live="polite"></div>
+    </section>
+
+    <section class="card">
+      <h2><span>Subidas recientes</span></h2>
+      <ul class="log" id="logList"></ul>
+    </section>
+  </main>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const APP_KEY = "ketufki36c5d0ko";
+      const DEFAULT_PATH = "/Administracion Tienda RudolfBike/Taller Rudolfbike/Trabajos Oxford";
+
+      const KEYS = Object.freeze({
+        refreshToken: "rudolfbike.dropbox.refreshToken",
+        pkceVerifier: "rudolfbike.dropbox.pkceVerifier",
+        targetPath: "rudolfbike.dropbox.targetPath",
+        uploadLog: "rudolfbike.uploadLog"
+      });
+
+      const $ = (id) => document.getElementById(id);
+
+      const elements = {
+        tokenHeader: $("tokenHeader"),
+        tokenBody: $("tokenBody"),
+        disconnectedView: $("disconnectedView"),
+        connectedView: $("connectedView"),
+        connectBtn: $("connectBtn"),
+        codeStep: $("codeStep"),
+        codeInput: $("codeInput"),
+        confirmCodeBtn: $("confirmCodeBtn"),
+        disconnectBtn: $("disconnectBtn"),
+        connectStatus: $("connectStatus"),
+        pathInput: $("pathInput"),
+        fileInput: $("fileInput"),
+        dropZone: $("dropZone"),
+        dropInner: $("dropInner"),
+        folioInput: $("folioInput"),
+        fechaInput: $("fechaInput"),
+        uploadBtn: $("uploadBtn"),
+        statusBox: $("statusBox"),
+        tag: $("tag"),
+        tagFolio: $("tagFolio"),
+        tagTipo: $("tagTipo"),
+        tagFile: $("tagFile"),
+        logList: $("logList")
+      };
+
+      const toggleButtons = [...document.querySelectorAll(".toggle-btn")];
+
+      let selectedFile = null;
+      let tipo = "AJUSTE30DIAS";
+      let dbx = {
+        refreshToken: localStorage.getItem(KEYS.refreshToken),
+        accessToken: null,
+        expiresAt: 0
+      };
+
+      const tipoLabel = {
+        AJUSTE30DIAS: "Ajuste 30 días",
+        EVALGARANTIA: "Evaluación de garantía"
+      };
+
+      function setStored(key, value) {
+        if (value === null || value === undefined || value === "") {
+          localStorage.removeItem(key);
+        } else {
+          localStorage.setItem(key, String(value));
+        }
+      }
+
+      function escapeHtml(value) {
+        return String(value ?? "")
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;")
+          .replaceAll('"', "&quot;")
+          .replaceAll("'", "&#039;");
+      }
+
+      function b64url(bytes) {
+        let binary = "";
+        bytes.forEach((byte) => { binary += String.fromCharCode(byte); });
+        return btoa(binary)
+          .replace(/\+/g, "-")
+          .replace(/\//g, "_")
+          .replace(/=+$/g, "");
+      }
+
+      function randomVerifier() {
+        const bytes = new Uint8Array(64);
+        crypto.getRandomValues(bytes);
+        return b64url(bytes);
+      }
+
+      async function challengeFromVerifier(verifier) {
+        const data = new TextEncoder().encode(verifier);
+        const digest = await crypto.subtle.digest("SHA-256", data);
+        return b64url(new Uint8Array(digest));
+      }
+
+      function isConnected() {
+        return Boolean(dbx.refreshToken);
+      }
+
+      function showStatus(element, kind, message) {
+        element.className = `status show ${kind}`;
+        element.textContent = message;
+      }
+
+      function clearStatus(element) {
+        element.className = "status";
+        element.textContent = "";
+      }
+
+      function renderConnection() {
+        elements.disconnectedView.classList.toggle("hidden", isConnected());
+        elements.connectedView.classList.toggle("hidden", !isConnected());
+        refreshButton();
+      }
+
+      async function beginDropboxConnection() {
+        clearStatus(elements.connectStatus);
+
+        try {
+          const verifier = randomVerifier();
+          const challenge = await challengeFromVerifier(verifier);
+          setStored(KEYS.pkceVerifier, verifier);
+
+          const params = new URLSearchParams({
+            client_id: APP_KEY,
+            response_type: "code",
+            token_access_type: "offline",
+            code_challenge: challenge,
+            code_challenge_method: "S256"
+          });
+
+          window.open(
+            `https://www.dropbox.com/oauth2/authorize?${params.toString()}`,
+            "_blank",
+            "noopener,noreferrer"
+          );
+
+          elements.codeStep.classList.remove("hidden");
+          elements.codeInput.focus();
+          showStatus(
+            elements.connectStatus,
+            "busy",
+            "Dropbox se abrió en otra pestaña. Autoriza el acceso y pega aquí el código que te muestre."
+          );
+        } catch (error) {
+          showStatus(elements.connectStatus, "err", `No se pudo iniciar la conexión: ${error.message}`);
+        }
+      }
+
+      async function confirmDropboxCode() {
+        const code = elements.codeInput.value.trim();
+        const verifier = localStorage.getItem(KEYS.pkceVerifier);
+
+        if (!code) {
+          showStatus(elements.connectStatus, "err", "Pega primero el código entregado por Dropbox.");
+          return;
+        }
+
+        if (!verifier) {
+          showStatus(
+            elements.connectStatus,
+            "err",
+            'La conexión expiró. Presiona nuevamente “Conectar con Dropbox”.'
+          );
+          return;
+        }
+
+        elements.confirmCodeBtn.disabled = true;
+        showStatus(elements.connectStatus, "busy", "Conectando con Dropbox…");
+
+        try {
+          const body = new URLSearchParams({
+            code,
+            grant_type: "authorization_code",
+            client_id: APP_KEY,
+            code_verifier: verifier
+          });
+
+          const response = await fetch("https://api.dropboxapi.com/oauth2/token", {
+            method: "POST",
+            headers: { "Content-Type": "application/x-www-form-urlencoded" },
+            body
+          });
+
+          const data = await response.json();
+
+          if (!response.ok) {
+            throw new Error(
+              data.error_description ||
+              (typeof data.error === "string" ? data.error : JSON.stringify(data.error)) ||
+              `HTTP ${response.status}`
+            );
+          }
+
+          if (!data.refresh_token) {
+            throw new Error("Dropbox no entregó un token de renovación.");
+          }
+
+          dbx.refreshToken = data.refresh_token;
+          dbx.accessToken = data.access_token || null;
+          dbx.expiresAt = Date.now() + ((data.expires_in || 14400) * 1000) - 60000;
+
+          setStored(KEYS.refreshToken, dbx.refreshToken);
+          setStored(KEYS.pkceVerifier, null);
+
+          elements.codeInput.value = "";
+          elements.codeStep.classList.add("hidden");
+          clearStatus(elements.connectStatus);
+          renderConnection();
+        } catch (error) {
+          showStatus(elements.connectStatus, "err", `No se pudo conectar: ${error.message}`);
+        } finally {
+          elements.confirmCodeBtn.disabled = false;
+        }
+      }
+
+      function disconnectDropbox() {
+        dbx = { refreshToken: null, accessToken: null, expiresAt: 0 };
+        setStored(KEYS.refreshToken, null);
+        setStored(KEYS.pkceVerifier, null);
+        clearStatus(elements.connectStatus);
+        renderConnection();
+      }
+
+      async function getValidAccessToken() {
+        if (dbx.accessToken && Date.now() < dbx.expiresAt) {
+          return dbx.accessToken;
+        }
+
+        if (!dbx.refreshToken) {
+          throw new Error("No hay una cuenta de Dropbox conectada.");
+        }
+
+        const body = new URLSearchParams({
+          grant_type: "refresh_token",
+          refresh_token: dbx.refreshToken,
+          client_id: APP_KEY
+        });
+
+        const response = await fetch("https://api.dropboxapi.com/oauth2/token", {
+          method: "POST",
+          headers: { "Content-Type": "application/x-www-form-urlencoded" },
+          body
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(
+            data.error_description ||
+            (typeof data.error === "string" ? data.error : JSON.stringify(data.error)) ||
+            `HTTP ${response.status}`
+          );
+        }
+
+        dbx.accessToken = data.access_token;
+        dbx.expiresAt = Date.now() + ((data.expires_in || 14400) * 1000) - 60000;
+        return dbx.accessToken;
+      }
+
+      function cleanFolio() {
+        return elements.folioInput.value.trim().replace(/[^a-zA-Z0-9]/g, "");
+      }
+
+      function getExtension(filename) {
+        const match = /\.([a-zA-Z0-9]+)$/.exec(filename || "");
+        return match ? match[1].toLowerCase() : "jpg";
+      }
+
+      function compactDate() {
+        const value = elements.fechaInput.value;
+        if (!value) return null;
+
+        const [year, month, day] = value.split("-");
+        if (!year || !month || !day) return null;
+
+        return `${day}${month}${year.slice(-2)}`;
+      }
+
+      function currentFileName() {
+        const folio = cleanFolio();
+        const date = compactDate();
+
+        if (!folio || !date) return null;
+
+        const extension = selectedFile ? getExtension(selectedFile.name) : "jpg";
+        return `OT_${folio}_${date}_${tipo}.${extension}`;
+      }
+
+      function refreshTag() {
+        const folio = cleanFolio();
+        const filename = currentFileName();
+
+        elements.tagFolio.textContent = folio ? `OT_${folio}` : "OT_—";
+        elements.tagTipo.textContent = tipoLabel[tipo];
+        elements.tagFile.textContent = filename || (folio ? "esperando fecha…" : "esperando folio…");
+
+        elements.tag.classList.remove("pop");
+        void elements.tag.offsetWidth;
+        elements.tag.classList.add("pop");
+
+        refreshButton();
+      }
+
+      function normalizeDropboxPath(value) {
+        let path = String(value || "").trim();
+        if (!path) path = DEFAULT_PATH;
+        if (!path.startsWith("/")) path = `/${path}`;
+        return path.replace(/\/+$/g, "");
+      }
+
+      function refreshButton() {
+        elements.uploadBtn.disabled = !(
+          selectedFile &&
+          cleanFolio() &&
+          elements.fechaInput.value &&
+          isConnected()
+        );
+      }
+
+      function resetPhotoForm() {
+        selectedFile = null;
+        elements.fileInput.value = "";
+        elements.folioInput.value = "";
+        elements.fechaInput.value = "";
+
+        elements.dropZone.classList.remove("has-file");
+        elements.dropInner.innerHTML = `
+          <div class="drop-icon">📷</div>
+          <p><b>Toca para elegir o tomar una foto</b><br>Ficha Oxford + boleta en una sola imagen</p>
+        `;
+
+        refreshTag();
+      }
+
+      function readLog() {
+        try {
+          const value = JSON.parse(localStorage.getItem(KEYS.uploadLog) || "[]");
+          return Array.isArray(value) ? value : [];
+        } catch {
+          return [];
+        }
+      }
+
+      function writeLog(log) {
+        localStorage.setItem(KEYS.uploadLog, JSON.stringify(log.slice(0, 25)));
+      }
+
+      function renderLog() {
+        const log = readLog();
+
+        if (!log.length) {
+          elements.logList.innerHTML =
+            '<li class="empty-log">Todavía no hay subidas registradas en este dispositivo.</li>';
+          return;
+        }
+
+        elements.logList.innerHTML = log.map((item) => `
+          <li>
+            <div class="dot ${item.ok ? "ok" : "err"}">${item.ok ? "✓" : "✕"}</div>
+            <div class="meta">
+              <div class="fname">${escapeHtml(item.filename)}</div>
+              <div class="time">${escapeHtml(item.time)}</div>
+              ${item.ok ? "" : `<div class="errmsg">${escapeHtml(item.error || "Error al subir")}</div>`}
+            </div>
+          </li>
+        `).join("");
+      }
+
+      function appendLog(item) {
+        const log = readLog();
+        log.unshift(item);
+        writeLog(log);
+        renderLog();
+      }
+
+      async function uploadToDropbox() {
+        const filename = currentFileName();
+
+        if (!isConnected() || !selectedFile || !filename) {
+          return;
+        }
+
+        const basePath = normalizeDropboxPath(elements.pathInput.value);
+        elements.pathInput.value = basePath;
+        setStored(KEYS.targetPath, basePath);
+
+        elements.uploadBtn.disabled = true;
+        showStatus(elements.statusBox, "busy", `Subiendo ${filename} a Dropbox…`);
+
+        try {
+          const accessToken = await getValidAccessToken();
+          const fullPath = `${basePath}/${filename}`;
+
+          const response = await fetch("https://content.dropboxapi.com/2/files/upload", {
+            method: "POST",
+            headers: {
+              "Authorization": `Bearer ${accessToken}`,
+              "Dropbox-API-Arg": JSON.stringify({
+                path: fullPath,
+                mode: "add",
+                autorename: true,
+                mute: false
+              }),
+              "Content-Type": "application/octet-stream"
+            },
+            body: selectedFile
+          });
+
+          const raw = await response.text();
+          let data = {};
+
+          try {
+            data = raw ? JSON.parse(raw) : {};
+          } catch {
+            data = { raw };
+          }
+
+          if (!response.ok) {
+            throw new Error(data.error_summary || data.raw || `HTTP ${response.status}`);
+          }
+
+          const uploadedName = data.name || filename;
+
+          showStatus(elements.statusBox, "ok", `✓ Archivo subido correctamente como ${uploadedName}`);
+          appendLog({
+            ok: true,
+            filename: uploadedName,
+            time: new Date().toLocaleString("es-CL")
+          });
+
+          resetPhotoForm();
+        } catch (error) {
+          showStatus(elements.statusBox, "err", `No se pudo subir: ${error.message}`);
+          appendLog({
+            ok: false,
+            filename,
+            time: new Date().toLocaleString("es-CL"),
+            error: error.message
+          });
+        } finally {
+          refreshButton();
+        }
+      }
+
+      function handleSelectedFile() {
+        const file = elements.fileInput.files?.[0];
+
+        if (!file) return;
+
+        if (!file.type.startsWith("image/")) {
+          showStatus(elements.statusBox, "err", "Selecciona una imagen válida.");
+          elements.fileInput.value = "";
+          return;
+        }
+
+        selectedFile = file;
+        clearStatus(elements.statusBox);
+
+        const reader = new FileReader();
+
+        reader.onload = (event) => {
+          elements.dropZone.classList.add("has-file");
+          elements.dropInner.innerHTML = `
+            <div class="preview-wrap">
+              <img src="${event.target.result}" alt="Vista previa de la OT">
+              <div class="preview-name">
+                ${escapeHtml(selectedFile.name)}<br>
+                ${(selectedFile.size / 1024).toFixed(0)} KB
+              </div>
+            </div>
+          `;
+        };
+
+        reader.onerror = () => {
+          showStatus(elements.statusBox, "err", "No se pudo leer la imagen seleccionada.");
+        };
+
+        reader.readAsDataURL(file);
+        refreshTag();
+      }
+
+      function loadSavedState() {
+        elements.pathInput.value =
+          localStorage.getItem(KEYS.targetPath) ||
+          elements.pathInput.value ||
+          DEFAULT_PATH;
+
+        renderConnection();
+        renderLog();
+        refreshTag();
+      }
+
+      elements.connectBtn.addEventListener("click", beginDropboxConnection);
+      elements.confirmCodeBtn.addEventListener("click", confirmDropboxCode);
+      elements.disconnectBtn.addEventListener("click", disconnectDropbox);
+      elements.uploadBtn.addEventListener("click", uploadToDropbox);
+      elements.fileInput.addEventListener("change", handleSelectedFile);
+
+      elements.folioInput.addEventListener("input", refreshTag);
+      elements.fechaInput.addEventListener("input", refreshTag);
+
+      elements.pathInput.addEventListener("change", () => {
+        const normalized = normalizeDropboxPath(elements.pathInput.value);
+        elements.pathInput.value = normalized;
+        setStored(KEYS.targetPath, normalized);
+      });
+
+      toggleButtons.forEach((button) => {
+        button.addEventListener("click", () => {
+          toggleButtons.forEach((item) => item.classList.remove("active"));
+          button.classList.add("active");
+          tipo = button.dataset.tipo;
+          refreshTag();
+        });
+      });
+
+      elements.tokenHeader.addEventListener("click", () => {
+        const hidden = elements.tokenBody.classList.toggle("hidden");
+        elements.tokenHeader.classList.toggle("collapsed", hidden);
+      });
+
+      loadSavedState();
+
+      if ("serviceWorker" in navigator && location.protocol === "https:") {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker.register("./sw.js").catch((error) => {
+            console.warn("No se pudo registrar el service worker:", error);
+          });
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
